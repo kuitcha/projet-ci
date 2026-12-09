@@ -1,0 +1,49 @@
+# Pipeline : compiler -> tests -> doc du code -> manuel + site web
+# Chaque stage ne démarre que si le précédent a réussi.
+
+stages:
+  - compiler
+  - tests
+  - doc
+  - deploy
+
+# 1. Compiler : vérifie que le code Python est correct
+compiler:
+  stage: compiler
+  image: python:3.12
+  script:
+    - python -m py_compile src/calcul.py
+
+# 2. Tests unitaires (seulement si la compilation a réussi)
+tests:
+  stage: tests
+  image: python:3.12
+  script:
+    - python -m unittest discover -s tests -t . -v
+
+# 3. Documentation du code avec pdoc (seulement si les tests passent)
+doc:
+  stage: doc
+  image: python:3.12
+  script:
+    - pip install pdoc
+    - pdoc src -o doc
+  artifacts:            # transmet le dossier doc au job suivant
+    paths:
+      - doc
+
+# 4. Manuel utilisateur HTML + PDF, publiés avec la doc sur GitLab Pages
+pages:
+  stage: deploy
+  image: ruby:3.2
+  script:
+    - gem install asciidoctor asciidoctor-pdf
+    - mkdir -p public
+    - asciidoctor README.adoc -o public/index.html
+    - asciidoctor-pdf README.adoc -o public/manuel.pdf
+    - cp -r doc public/doc
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
