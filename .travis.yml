@@ -1,0 +1,33 @@
+# Intégration continue Travis CI : même chaîne qu'avec GitLab (exercice 3.2)
+# compiler -> tests -> doc du code -> manuel HTML + PDF -> GitHub Pages
+
+language: python
+python: "3.12"
+
+env:
+# variables d'environnement (jamais d'informations sensibles ici :
+# le GITHUB_TOKEN est défini dans les réglages du dépôt sur Travis)
+
+before_install:
+  - gem install asciidoctor asciidoctor-pdf   # manuel HTML + PDF
+  - pip install pdoc                          # documentation du code
+
+script:
+  # Dans Travis, chaque ligne de "script" s'exécute même si la précédente
+  # a échoué : on enchaîne donc les étapes avec && pour s'arrêter à la
+  # première erreur (compiler -> tests -> doc -> manuel).
+  - python -m py_compile src/calcul.py
+    && python -m unittest discover -s tests -t . -v
+    && pdoc src -o gh-pages/doc
+    && asciidoctor README.adoc -o gh-pages/index.html
+    && asciidoctor-pdf README.adoc -o gh-pages/manuel.pdf
+
+deploy:
+  # publication sur GitHub Pages (seulement si "script" a réussi)
+  provider: pages
+  skip_cleanup: true
+  github_token: $GITHUB_TOKEN
+  keep_history: true
+  local_dir: gh-pages
+  on:
+    branch: main
