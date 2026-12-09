@@ -1,0 +1,46 @@
+= Calcul : manuel utilisateur
+Merveille Kuitcha
+:toc:
+:toc-title: Sommaire
+:sectnums:
+:lang: fr
+
+== Présentation
+
+*Calcul* est un petit module Python qui fournit les quatre opérations
+arithmétiques de base : addition, soustraction, multiplication et division.
+
+== Documentation
+
+* link:doc/index.html[Documentation du code] (dernière version correcte, générée automatiquement)
+* link:manuel.pdf[Ce manuel au format PDF]
+
+== Installation
+
+Il faut Python 3. Récupérez le projet :
+
+[source,bash]
+----
+git clone git@git.unistra.fr:KUITCHA/projet-ci.git
+cd projet-ci
+----
+
+== Utilisation
+
+[source,python]
+----
+from src.calcul import additionner, soustraire, multiplier, diviser
+
+additionner(2, 3)   # 5
+soustraire(10, 4)   # 6
+multiplier(3, 4)    # 12
+diviser(10, 2)      # 5.0
+diviser(1, 0)       # lève une ValueError
+----
+
+== Lancer les tests
+
+[source,bash]
+----
+python3 -m unittest discover -s tests -t . -v
+----
